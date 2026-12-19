@@ -1,6 +1,6 @@
 # Mudanças
 
-## Ainda não lançada
+## 0.3.0 - 2026-12-19
 
 - **O n/n da tarefa na barra de tarefas:** uma opção nova nos Ajustes, "Com os pomodoros da tarefa"
   (desligada por padrão), põe os pomodoros feitos e estimados da tarefa ativa antes do tempo na pílula:
