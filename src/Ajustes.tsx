@@ -104,6 +104,9 @@ export function Ajustes(props: { preferencias: Preferencias; mudar: (p: Preferen
             <Linha rotulo="A contagem na barra de tarefas" dica="O mm:ss ao lado da área de notificação">
               <Chave ligada={p.contagemNaBarra} mudar={(contagemNaBarra) => mudar({ contagemNaBarra })} />
             </Linha>
+            <Linha rotulo="Avisar quando sair uma versão nova" dica="Consulta o GitHub a cada 6 h, sem mandar nada seu">
+              <Chave ligada={p.procurarVersao} mudar={(procurarVersao) => mudar({ procurarVersao })} />
+            </Linha>
             <Linha rotulo="Abrir com o Windows" dica="Começa só na bandeja">
               <Chave ligada={p.iniciarComWindows} mudar={(iniciarComWindows) => mudar({ iniciarComWindows })} />
             </Linha>

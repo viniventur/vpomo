@@ -1,5 +1,12 @@
 # Mudanças
 
+## 0.2.0 - 2026-12-19
+
+- **O aviso de versão nova:** quando sai uma versão do vPomo, aparece no topo da janela uma pílula
+  "Versão 0.x.y disponível", que abre a página da Release com as novidades e o instalador. O ✕ dispensa
+  aquela versão. O app consulta a última Release no GitHub no máximo a cada 6 h, sem mandar nada seu; dá para
+  desligar em Ajustes → O app → "Avisar quando sair uma versão nova".
+
 ## 0.1.0 - 2026-12-19
 
 - **O pomodoro na bandeja:** foco, pausa curta e pausa longa (25, 5 e 15 min, a longa a cada quatro focos,

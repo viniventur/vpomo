@@ -1,6 +1,6 @@
 [package]
 name = "vpomo"
-version = "0.1.0"
+version = "0.2.0"
 description = "vPomo: o pomodoro na bandeja do Windows, com as tarefas e a previsão de término"
 authors = ["Vinícius Ventura"]
 license = "MIT"

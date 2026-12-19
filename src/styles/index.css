@@ -162,6 +162,49 @@ button:disabled {
 .topo-marca svg {
   border-radius: 6px;
 }
+.topo-acoes {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* A versão nova, como no vAgents: uma pílula no topo, com o link da Release e o dispensar. */
+.versao-nova {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--color-ciano) 45%, transparent);
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-ciano);
+  white-space: nowrap;
+}
+.versao-nova a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 3px 10px;
+  color: inherit;
+  text-decoration: none;
+}
+.versao-nova a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.versao-nova button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 2px;
+  border-radius: 999px;
+  color: inherit;
+  opacity: 0.7;
+}
+.versao-nova button:hover {
+  opacity: 1;
+  background: color-mix(in srgb, var(--color-ciano) 12%, transparent);
+}
 
 .progresso {
   max-width: 484px;

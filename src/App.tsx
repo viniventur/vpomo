@@ -1,8 +1,9 @@
-import { GearSix, SkipForward } from '@phosphor-icons/react'
+import { DownloadSimple, GearSix, SkipForward, X } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { Ajustes } from './Ajustes.tsx'
 import { api, dentroDoApp, type Modo, type Preferencias, type Retrato } from './lib/api.ts'
 import { aplicarTema, resolverTema } from './lib/aparencia.ts'
+import { useNovaVersao } from './lib/novaVersao.ts'
 import { duracaoCurta, horaCurta, mmss, NOME_DO_MODO, previsao, restante, totais } from './lib/tempo.ts'
 import { Marca } from './Marca.tsx'
 import { ListaDeTarefas } from './Tarefas.tsx'
@@ -28,6 +29,7 @@ export function App() {
   const [ajustes, setAjustes] = useState(false)
   const [sistemaEscuro, setSistemaEscuro] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
   const agora = useAgora(retrato?.relogio.rodando ?? false)
+  const [versaoNova, dispensarVersao] = useNovaVersao(preferencias?.procurarVersao ?? false)
 
   useEffect(() => {
     let viva = true
@@ -105,9 +107,22 @@ export function App() {
           <Marca tamanho={26} />
           <span>vPomo</span>
         </span>
-        <button type="button" className="botao-claro" onClick={() => setAjustes(true)}>
-          <GearSix size={16} /> Ajustes
-        </button>
+        <span className="topo-acoes">
+          {versaoNova && (
+            <span className="versao-nova">
+              <a href={versaoNova.url} target="_blank" rel="noreferrer" title="Ver as novidades e baixar o instalador">
+                <DownloadSimple size={14} weight="bold" />
+                Versão {versaoNova.versao} disponível
+              </a>
+              <button type="button" aria-label={`Dispensar a versão ${versaoNova.versao}`} title="Dispensar esta versão" onClick={dispensarVersao}>
+                <X size={12} weight="bold" />
+              </button>
+            </span>
+          )}
+          <button type="button" className="botao-claro" onClick={() => setAjustes(true)}>
+            <GearSix size={16} /> Ajustes
+          </button>
+        </span>
       </header>
       <div className="progresso" aria-hidden>
         <span style={{ width: `${Math.min(100, progresso * 100)}%` }} />

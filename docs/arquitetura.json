@@ -109,18 +109,19 @@
     {
       "id": "github",
       "nome": "GitHub",
-      "papel": "as versões e o instalador",
+      "papel": "as versões, o instalador e o aviso de versão nova",
       "icone": "git-branch",
       "zona": "fora",
       "coluna": 3,
       "linha": 0,
-      "descricao": "As versões saem daqui: o instalador NSIS, gerado com o pnpm app:build e anexado à mão a uma Release. O app não consulta nada na rede.",
+      "descricao": "As versões saem daqui: o instalador NSIS, gerado com o pnpm app:build e anexado à mão a uma Release. A interface consulta a última Release na API pública (api.github.com) no máximo a cada 6 h, para mostrar a pílula \"Versão X disponível\"; não manda nada seu, e dá para desligar nos Ajustes.",
       "pastas": [
         "docs"
       ],
       "tecnologias": [
         "GitHub Releases",
-        "NSIS"
+        "NSIS",
+        "GitHub API"
       ]
     },
     {
@@ -177,6 +178,11 @@
       "de": "barra",
       "para": "nucleo",
       "rotulo": "Iniciar, Pausar, Pular"
+    },
+    {
+      "de": "interface",
+      "para": "github",
+      "rotulo": "a última versão (6 h)"
     }
   ],
   "fluxos": [

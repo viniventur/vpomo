@@ -20,6 +20,7 @@ let preferencias: Preferencias = {
   posicaoDoAviso: 'topo',
   segundosDoAviso: 15,
   contagemNaBarra: true,
+  procurarVersao: true,
   som: true,
   toqueFimDoFoco: 'sino',
   toqueFimDaPausa: 'acorde',

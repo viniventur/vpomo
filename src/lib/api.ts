@@ -59,6 +59,8 @@ export interface Preferencias {
   segundosDoAviso: number
   /** A pílula com o mm:ss na barra de tarefas, à esquerda da área de notificação. */
   contagemNaBarra: boolean
+  /** Consultar, a cada 6 h, se saiu uma versão nova no GitHub. */
+  procurarVersao: boolean
   som: boolean
   toqueFimDoFoco: string
   toqueFimDaPausa: string

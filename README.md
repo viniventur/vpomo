@@ -74,7 +74,8 @@ cima do que você estiver fazendo e o relógio continua correndo com a janela fe
 
 - **Sistema:** Windows 10 ou 11, de 64 bits. O WebView2 já vem no Windows 11; no 10, o instalador o
   baixa se faltar.
-- **Atualizar:** baixe e rode o instalador novo; as tarefas e as preferências ficam.
+- **Atualizar:** quando sai uma versão, o vPomo avisa no topo da janela. Baixe e rode o instalador novo; as
+  tarefas e as preferências ficam.
 - **Desinstalar:** Configurações → Apps → vPomo.
 
 ## Primeiros passos
@@ -178,8 +179,8 @@ contando o que falta da sessão de agora e as pausas entre eles, a longa na vez 
 - **Tarefas:** marcar como feita ao chegar na estimativa e passar para a próxima.
 - **Aviso:** ligado ou não, na ilha do topo ou no canto, em quantos segundos some, com um **Testar**.
 - **Som:** seis toques, um para o fim do foco e outro para o fim da pausa, com o **ouvir** ao lado.
-- **O app:** o tema (do Windows, claro ou escuro), a contagem na barra de tarefas e o abrir com o Windows
-  (aí ele começa só na bandeja, sem a janela).
+- **O app:** o tema (do Windows, claro ou escuro), a contagem na barra de tarefas, o aviso de versão nova e
+  o abrir com o Windows (aí ele começa só na bandeja, sem a janela).
 
 O atalho **espaço** inicia e pausa com a janela aberta.
 
@@ -224,10 +225,13 @@ Ainda não. A bandeja, a pílula da barra de tarefas, o aviso e o som foram feit
 
 ## Privacidade
 
-- **Nada seu sai do computador.** Sem conta, sem telemetria e sem atualização automática. As tarefas, as
-  preferências e o relógio ficam em `%APPDATA%\br.com.viniciusventura.vpomo`, em JSON.
+- **Nada seu sai do computador.** Sem conta e sem telemetria. As tarefas, as preferências e o relógio
+  ficam em `%APPDATA%\br.com.viniciusventura.vpomo`, em JSON.
+- **A única coisa que vai para a rede** é a consulta à última versão, na API pública do GitHub
+  (`api.github.com/repos/viniventur/vpomo/releases/latest`), no máximo a cada 6 h. Ela não manda nada seu
+  e dá para desligar nos Ajustes. Instalar a versão nova é com você: o vPomo só avisa.
 - **A interface é fechada**: só conversa com o núcleo pelo IPC do Tauri, a política de conteúdo (CSP) só
-  aceita o que vem do próprio app e a janela não navega para fora dele. Um link abre no seu navegador.
+  aceita o que vem do próprio app (e a consulta à API do GitHub) e a janela não navega para fora dele. Um link abre no seu navegador.
 - **"Abrir com o Windows"** grava a entrada de sempre em `HKCU\...\Run`, e só quando você liga.
 
 ## Desenvolver
@@ -247,7 +251,7 @@ pnpm test && pnpm typecheck
 pnpm test:rust    # o relógio, as tarefas, as preferências, os toques, o ícone da bandeja e a pílula
 ```
 
-Em `pnpm dev`, `?aviso` mostra o aviso de exemplo; `?aviso=pausa`, o do fim da pausa; `?aviso=iniciou`, o
+Em `pnpm dev`, `?versao-nova` mostra a pílula de versão nova; `?aviso`, o aviso de exemplo; `?aviso=pausa`, o do fim da pausa; `?aviso=iniciou`, o
 que já começou sozinho; `&posicao=canto` o põe no canto.
 
 <details>
@@ -258,10 +262,11 @@ Suba a versão em `package.json`, `src-tauri/Cargo.toml` e `src-tauri/tauri.conf
 [CHANGELOG](CHANGELOG.md), gere o instalador com `pnpm app:build` e anexe-o a uma Release do GitHub:
 
 ```sh
-gh release create v0.1.0 src-tauri/target/release/bundle/nsis/vPomo_0.1.0_x64-setup.exe --title "vPomo 0.1.0" --notes-file docs/release-0.1.0.md
+gh release create v0.2.0 src-tauri/target/release/bundle/nsis/vPomo_0.2.0_x64-setup.exe --title "vPomo 0.2.0" --notes-file docs/release-0.2.0.md
 ```
 
-O botão "Baixar para Windows" aponta para a Release mais recente.
+O botão "Baixar para Windows" aponta para a Release mais recente, e o app de quem já instalou avisa da nova
+em até 6 h.
 
 </details>
 
@@ -288,6 +293,7 @@ src-tauri/src/
 src/
   App.tsx            o relógio, as abas e o resumo; Tarefas.tsx, as tarefas; Ajustes.tsx, os Ajustes
   Aviso.tsx          o aviso
+  lib/versao.ts      a versão nova: comparar e ler a Release (a consulta está em lib/novaVersao.ts)
   lib/tempo.ts       o que falta, o mm:ss e a previsão de término
   demo.ts            o relógio de exemplo do pnpm dev
 ```

@@ -36,6 +36,8 @@ pub struct Preferencias {
     pub segundos_do_aviso: u32,
     /// A pílula com o mm:ss na barra de tarefas, à esquerda da área de notificação (barra.rs).
     pub contagem_na_barra: bool,
+    /// Consultar, a cada 6 h, a última Release no GitHub e avisar no topo da janela (src/lib/versao.ts).
+    pub procurar_versao: bool,
     /// O toque no fim de cada sessão.
     pub som: bool,
     /// Qual toque quando o foco acaba e quando a pausa acaba (aviso::TOQUES).
@@ -59,6 +61,7 @@ impl Default for Preferencias {
             posicao_do_aviso: "topo".into(),
             segundos_do_aviso: 15,
             contagem_na_barra: true,
+            procurar_versao: true,
             som: true,
             // Dois toques diferentes: dá para saber qual sessão acabou sem olhar.
             toque_fim_do_foco: "sino".into(),
@@ -110,7 +113,7 @@ mod testes {
         assert!(!p.iniciar_pausa_sozinha && !p.iniciar_foco_sozinho);
         assert_eq!(p.posicao_do_aviso, "topo");
         assert_eq!(p.segundos_do_aviso, 15);
-        assert!(p.contagem_na_barra);
+        assert!(p.contagem_na_barra && p.procurar_versao);
     }
 
     #[test]
