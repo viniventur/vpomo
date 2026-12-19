@@ -104,6 +104,11 @@ export function Ajustes(props: { preferencias: Preferencias; mudar: (p: Preferen
             <Linha rotulo="A contagem na barra de tarefas" dica="O mm:ss ao lado da área de notificação">
               <Chave ligada={p.contagemNaBarra} mudar={(contagemNaBarra) => mudar({ contagemNaBarra })} />
             </Linha>
+            {p.contagemNaBarra && (
+              <Linha rotulo="Com os pomodoros da tarefa" dica="O n/n da tarefa ativa antes do mm:ss: 1/2 45:33">
+                <Chave ligada={p.tarefaNaBarra} mudar={(tarefaNaBarra) => mudar({ tarefaNaBarra })} />
+              </Linha>
+            )}
             <Linha rotulo="Avisar quando sair uma versão nova" dica="Consulta o GitHub a cada 6 h, sem mandar nada seu">
               <Chave ligada={p.procurarVersao} mudar={(procurarVersao) => mudar({ procurarVersao })} />
             </Linha>

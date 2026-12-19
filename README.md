@@ -112,6 +112,10 @@ O que falta fica numa **pílula, à esquerda da área de notificação**, numa l
 **sólida, com os números brancos, quando o relógio corre**, e o inverso, branca, quando ele está parado.
 
 - **Um clique** inicia, pausa ou continua, sem abrir a janela.
+- **Passar o mouse** mostra a mesma dica do ícone da bandeja: o modo, a tarefa ativa com os pomodoros dela
+  e a hora em que tudo termina.
+- **Com os pomodoros da tarefa** ligado nos Ajustes (vem desligado), ela mostra o n/n da tarefa ativa antes
+  do tempo: `1/2 45:33`.
 - **O botão direito** tem **Pular para a próxima**, **Mostrar o vPomo** e **Esconder da barra de tarefas**
   (ela volta nos Ajustes).
 
@@ -179,7 +183,8 @@ contando o que falta da sessão de agora e as pausas entre eles, a longa na vez 
 - **Tarefas:** marcar como feita ao chegar na estimativa e passar para a próxima.
 - **Aviso:** ligado ou não, na ilha do topo ou no canto, em quantos segundos some, com um **Testar**.
 - **Som:** seis toques, um para o fim do foco e outro para o fim da pausa, com o **ouvir** ao lado.
-- **O app:** o tema (do Windows, claro ou escuro), a contagem na barra de tarefas, o aviso de versão nova e
+- **O app:** o tema (do Windows, claro ou escuro), a contagem na barra de tarefas (com o n/n da tarefa, se
+  quiser), o aviso de versão nova e
   o abrir com o Windows (aí ele começa só na bandeja, sem a janela).
 
 O atalho **espaço** inicia e pausa com a janela aberta.

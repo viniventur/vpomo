@@ -6,6 +6,8 @@
 //! A janela é desenhada com transparência por pixel (UpdateLayeredWindow), para os cantos saírem suaves;
 //! numa janela-filha isso pede o Windows 8 ou mais novo declarado no manifesto (build.rs).
 //!
+//! Passar o mouse mostra a mesma dica do ícone da bandeja (um tooltip do Windows preso à pílula).
+//!
 //! Ela vive numa linha só dela. Uma janela-filha de outro processo divide a fila de entrada com a barra do
 //! Windows: se esta linha travasse, a barra travaria junto. Por isso ela nunca espera nada: lê o que
 //! desenhar de uma trava curta e manda os cliques para o app noutra linha.
@@ -15,17 +17,23 @@ use std::sync::atomic::{AtomicIsize, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
-use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM};
+use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM};
 use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows_sys::Win32::UI::Controls::{
+    InitCommonControlsEx, ICC_WIN95_CLASSES, INITCOMMONCONTROLSEX, TOOLTIPS_CLASSW, TTF_IDISHWND, TTF_SUBCLASS, TTM_ADDTOOLW, TTM_SETMAXTIPWIDTH, TTM_UPDATETIPTEXTW,
+    TTS_ALWAYSTIP, TTS_NOPREFIX, TTTOOLINFOW,
+};
 use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
 /// O que a pílula mostra.
 #[derive(Clone, PartialEq, Debug)]
 pub struct Visual {
-    /// O mm:ss.
+    /// O mm:ss, com o n/n da tarefa ativa na frente se a preferência pedir ("1/2 45:33").
     pub texto: String,
+    /// A dica ao passar o mouse: a mesma do ícone da bandeja.
+    pub dica: String,
     /// A cor do modo.
     pub cor: [u8; 3],
     /// Correndo: sólida, com os números brancos. Parada: branca, com os números na cor.
@@ -51,6 +59,9 @@ static JANELA: AtomicIsize = AtomicIsize::new(0);
 /// plano, e uma janela-filha não pode estar.
 static DONO: AtomicIsize = AtomicIsize::new(0);
 static AGIR: OnceLock<Box<dyn Fn(Comando) + Send + Sync>> = OnceLock::new();
+/// O tooltip da pílula e o texto que ele tem agora (para só mudar quando muda).
+static DICA: AtomicIsize = AtomicIsize::new(0);
+static DICA_ATUAL: Mutex<String> = Mutex::new(String::new());
 const WM_REDESENHAR: u32 = WM_APP + 1;
 
 /// Começa a linha da pílula. `agir` recebe os cliques (numa linha à parte): o clique é o Alternar
@@ -77,6 +88,13 @@ pub fn mostrar(visual: Visual) {
 
 fn largo(texto: &str) -> Vec<u16> {
     texto.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+/// O texto com todos os algarismos trocados por 0, para medir a pílula: os algarismos da Segoe UI têm todos
+/// a mesma largura, então ela não muda de tamanho a cada segundo, só quando muda o que mostra (o n/n
+/// ligado ou desligado, um 9/9 que vira 10/10).
+pub fn modelo(texto: &str) -> String {
+    texto.chars().map(|c| if c.is_ascii_digit() { '0' } else { c }).collect()
 }
 
 /// Cria a pílula dentro da barra do Windows e atende as mensagens dela. Se a barra some (o Explorer
@@ -121,6 +139,7 @@ unsafe fn laco() {
             continue;
         }
         JANELA.store(hwnd as isize, Ordering::SeqCst);
+        criar_dica(hwnd, instancia);
         // De tempos em tempos, o lugar de novo: a área de notificação cresce quando um ícone aparece.
         SetTimer(hwnd, 1, 2000, None);
         redesenhar(hwnd);
@@ -157,6 +176,75 @@ unsafe extern "system" fn janela(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: L
         }
         _ => DefWindowProcW(hwnd, msg, wparam, lparam),
     }
+}
+
+/// O tooltip da pílula. Com o TTF_SUBCLASS, ele mesmo acompanha o mouse sobre ela; o dono é a janela
+/// escondida do app (uma janela de cima, nossa), e o TTS_ALWAYSTIP o mostra mesmo com o vPomo fora de
+/// primeiro plano. A pílula recriada (o Explorer reiniciou) ganha um tooltip novo no lugar do velho.
+unsafe fn criar_dica(pilula: HWND, instancia: HINSTANCE) {
+    let antiga = DICA.swap(0, Ordering::SeqCst);
+    if antiga != 0 {
+        DestroyWindow(antiga as HWND);
+    }
+    let icc = INITCOMMONCONTROLSEX { dwSize: std::mem::size_of::<INITCOMMONCONTROLSEX>() as u32, dwICC: ICC_WIN95_CLASSES };
+    InitCommonControlsEx(&icc);
+    let dono = DONO.load(Ordering::SeqCst) as HWND;
+    let dica = CreateWindowExW(
+        WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
+        TOOLTIPS_CLASSW,
+        null(),
+        WS_POPUP | TTS_ALWAYSTIP | TTS_NOPREFIX,
+        CW_USEDEFAULT,
+        CW_USEDEFAULT,
+        CW_USEDEFAULT,
+        CW_USEDEFAULT,
+        dono,
+        null_mut(),
+        instancia,
+        null(),
+    );
+    if dica.is_null() {
+        return;
+    }
+    let mut vazio = largo("");
+    let info = TTTOOLINFOW {
+        cbSize: std::mem::size_of::<TTTOOLINFOW>() as u32,
+        uFlags: TTF_IDISHWND | TTF_SUBCLASS,
+        hwnd: pilula,
+        uId: pilula as usize,
+        lpszText: vazio.as_mut_ptr(),
+        ..Default::default()
+    };
+    SendMessageW(dica, TTM_ADDTOOLW, 0, &info as *const _ as LPARAM);
+    // Sem uma largura máxima, o tooltip ignora as quebras de linha da dica.
+    SendMessageW(dica, TTM_SETMAXTIPWIDTH, 0, 480);
+    DICA_ATUAL.lock().unwrap().clear();
+    DICA.store(dica as isize, Ordering::SeqCst);
+}
+
+/// Troca o texto do tooltip (aberto ou não: aberto, o mm:ss dele anda junto com o da pílula).
+unsafe fn atualizar_dica(pilula: HWND, texto: &str) {
+    let dica = DICA.load(Ordering::SeqCst) as HWND;
+    if dica.is_null() {
+        return;
+    }
+    {
+        let mut atual = DICA_ATUAL.lock().unwrap();
+        if *atual == texto {
+            return;
+        }
+        *atual = texto.to_string();
+    }
+    let mut w = largo(texto);
+    let info = TTTOOLINFOW {
+        cbSize: std::mem::size_of::<TTTOOLINFOW>() as u32,
+        uFlags: TTF_IDISHWND | TTF_SUBCLASS,
+        hwnd: pilula,
+        uId: pilula as usize,
+        lpszText: w.as_mut_ptr(),
+        ..Default::default()
+    };
+    SendMessageW(dica, TTM_UPDATETIPTEXTW, 0, &info as *const _ as LPARAM);
 }
 
 fn agir(comando: Comando) {
@@ -220,11 +308,9 @@ unsafe fn redesenhar(hwnd: HWND) {
     // ClearType aparecem em volta dos números.
     let fonte = CreateFontW(-px(15.0), 0, 0, 0, 600, 0, 0, 0, DEFAULT_CHARSET as u32, OUT_DEFAULT_PRECIS as u32, CLIP_DEFAULT_PRECIS as u32, ANTIALIASED_QUALITY as u32, 0, largo("Segoe UI").as_ptr());
     let fonte_antes = SelectObject(dc, fonte);
-    // A largura vem do "00:00" (os algarismos da Segoe UI têm todos a mesma largura): a pílula não muda de
-    // tamanho a cada segundo.
-    let modelo = largo("00:00");
+    let medida: Vec<u16> = modelo(&v.texto).encode_utf16().collect();
     let mut ext = SIZE { cx: 0, cy: 0 };
-    GetTextExtentPoint32W(dc, modelo.as_ptr(), 5, &mut ext);
+    GetTextExtentPoint32W(dc, medida.as_ptr(), medida.len() as i32, &mut ext);
     let (larg_barra, alt_barra) = (rb.right - rb.left, rb.bottom - rb.top);
     let altura = px(24.0).min(alt_barra - px(6.0)).max(12);
     let largura = ext.cx + 2 * px(9.0);
@@ -297,6 +383,7 @@ unsafe fn redesenhar(hwnd: HWND) {
     DeleteObject(bitmap);
     DeleteObject(fonte);
     DeleteDC(dc);
+    atualizar_dica(hwnd, &v.dica);
 }
 
 /// Quanto do pixel (px, py) cai dentro do retângulo de cantos redondos de largura × altura (a distância com
@@ -311,7 +398,14 @@ pub fn cobertura(px: f32, py: f32, largura: f32, altura: f32, raio: f32) -> f32 
 
 #[cfg(test)]
 mod testes {
-    use super::cobertura;
+    use super::{cobertura, modelo};
+
+    #[test]
+    fn a_medida_troca_os_algarismos_por_zero() {
+        assert_eq!(modelo("1/2 45:33"), "0/0 00:00");
+        assert_eq!(modelo("12/14 09:05"), "00/00 00:00");
+        assert_eq!(modelo("25:00"), "00:00");
+    }
 
     #[test]
     fn os_cantos_sao_redondos_e_o_meio_cheio() {

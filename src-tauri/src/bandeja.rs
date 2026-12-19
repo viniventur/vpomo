@@ -14,7 +14,7 @@ use tauri::{AppHandle, Manager, Wry};
 
 use crate::preferencias::Preferencias;
 use crate::relogio::{duracao_curta, mm_ss, previsao, Modo, Relogio};
-use crate::tarefas::Tarefas;
+use crate::tarefas::{Tarefa, Tarefas};
 
 pub const JANELA: &str = "principal";
 const BANDEJA: &str = "bandeja";
@@ -105,6 +105,15 @@ pub struct Aplicado {
 }
 
 /// O ícone, a dica, o item de iniciar/pausar/continuar e o título da janela, conforme o relógio.
+/// O texto da pílula na barra de tarefas: o mm:ss e, se a preferência pedir, o n/n da tarefa ativa na
+/// frente ("1/2 45:33"). Sem tarefa ativa, só o mm:ss.
+pub fn texto_da_barra(minutos: u32, segundos: u32, tarefa: Option<&Tarefa>) -> String {
+    match tarefa {
+        Some(t) => format!("{}/{} {minutos:02}:{segundos:02}", t.feitos, t.estimados),
+        None => format!("{minutos:02}:{segundos:02}"),
+    }
+}
+
 pub fn atualizar(app: &AppHandle, relogio: &Relogio, tarefas: &Tarefas, p: &Preferencias, agora: i64) {
     let aplicado = app.state::<Aplicado>();
     let tamanho = tamanho_do_icone(app);
@@ -123,14 +132,6 @@ pub fn atualizar(app: &AppHandle, relogio: &Relogio, tarefas: &Tarefas, p: &Pref
     } else {
         "Iniciar a pausa"
     };
-    #[cfg(windows)]
-    crate::barra::mostrar(crate::barra::Visual {
-        texto: format!("{minutos:02}:{segundos:02}"),
-        cor: cor(relogio.modo),
-        cheio: relogio.rodando,
-        alternar: alternar.to_string(),
-        mostrar: p.contagem_na_barra,
-    });
 
     let chave = format!("{:?}{}{}:{}@{}", relogio.modo, relogio.rodando, minutos, segundos, tamanho);
     if *aplicado.icone.lock().unwrap() != chave {
@@ -161,6 +162,15 @@ pub fn atualizar(app: &AppHandle, relogio: &Relogio, tarefas: &Tarefas, p: &Pref
             dica.push_str(&format!("\nTudo pronto às {} ({})", hora.format("%H:%M"), duracao_curta(fim - agora)));
         }
     }
+    #[cfg(windows)]
+    crate::barra::mostrar(crate::barra::Visual {
+        texto: texto_da_barra(minutos as u32, segundos as u32, tarefas.tarefa_ativa().filter(|_| p.tarefa_na_barra)),
+        dica: dica.clone(),
+        cor: cor(relogio.modo),
+        cheio: relogio.rodando,
+        alternar: alternar.to_string(),
+        mostrar: p.contagem_na_barra,
+    });
     if *aplicado.texto.lock().unwrap() != dica {
         *aplicado.texto.lock().unwrap() = dica.clone();
         if let Some(bandeja) = app.tray_by_id(BANDEJA) {
@@ -265,6 +275,13 @@ fn pintar(px: &mut [u8], cor: [u8; 3], alfa: f32) {
 #[cfg(test)]
 mod testes {
     use super::*;
+
+    #[test]
+    fn a_pilula_poe_o_n_n_da_tarefa_na_frente() {
+        let t = Tarefa { id: "a".into(), titulo: "Ler".into(), nota: String::new(), estimados: 2, feitos: 1, concluida: false };
+        assert_eq!(texto_da_barra(45, 33, Some(&t)), "1/2 45:33");
+        assert_eq!(texto_da_barra(5, 0, None), "05:00", "sem tarefa ativa (ou com a opção desligada), só o mm:ss");
+    }
 
     fn pixel(rgba: &[u8], tamanho: u32, x: u32, y: u32) -> [u8; 4] {
         let i = ((y * tamanho + x) * 4) as usize;

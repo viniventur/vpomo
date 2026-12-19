@@ -36,6 +36,8 @@ pub struct Preferencias {
     pub segundos_do_aviso: u32,
     /// A pílula com o mm:ss na barra de tarefas, à esquerda da área de notificação (barra.rs).
     pub contagem_na_barra: bool,
+    /// Na pílula, o n/n da tarefa ativa antes do mm:ss ("1/2 45:33").
+    pub tarefa_na_barra: bool,
     /// Consultar, a cada 6 h, a última Release no GitHub e avisar no topo da janela (src/lib/versao.ts).
     pub procurar_versao: bool,
     /// O toque no fim de cada sessão.
@@ -61,6 +63,7 @@ impl Default for Preferencias {
             posicao_do_aviso: "topo".into(),
             segundos_do_aviso: 15,
             contagem_na_barra: true,
+            tarefa_na_barra: false,
             procurar_versao: true,
             som: true,
             // Dois toques diferentes: dá para saber qual sessão acabou sem olhar.
@@ -114,6 +117,7 @@ mod testes {
         assert_eq!(p.posicao_do_aviso, "topo");
         assert_eq!(p.segundos_do_aviso, 15);
         assert!(p.contagem_na_barra && p.procurar_versao);
+        assert!(!p.tarefa_na_barra, "o n/n na pílula começa desligado");
     }
 
     #[test]

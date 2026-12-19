@@ -1,5 +1,13 @@
 # Mudanças
 
+## Ainda não lançada
+
+- **O n/n da tarefa na barra de tarefas:** uma opção nova nos Ajustes, "Com os pomodoros da tarefa"
+  (desligada por padrão), põe os pomodoros feitos e estimados da tarefa ativa antes do tempo na pílula:
+  `1/2 45:33`.
+- **A dica da pílula:** passar o mouse na contagem da barra de tarefas mostra a mesma dica do ícone da
+  bandeja (o modo, a tarefa ativa e a hora em que tudo termina).
+
 ## 0.2.1 - 2026-12-19
 
 - **As setinhas dos feitos:** na edição de uma tarefa, o campo dos pomodoros feitos ganhou as setinhas de
