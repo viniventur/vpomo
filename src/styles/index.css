@@ -588,6 +588,35 @@ button:disabled {
 .formulario-numeros .is-feitos {
   color: var(--color-neutro-500);
 }
+/* As setinhas dentro do campo dos feitos (as nativas não seguem o tema). O teclado continua com o ↑/↓
+   do próprio campo, por isso elas ficam fora do Tab. */
+.com-setas {
+  position: relative;
+  display: inline-flex;
+}
+.com-setas input {
+  padding-right: 30px;
+}
+.setas {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(-50%);
+}
+.setas button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 16px;
+  border-radius: 3px;
+  color: var(--color-neutro-700);
+}
+.setas button:hover {
+  background: color-mix(in srgb, var(--color-texto) 10%, transparent);
+  color: var(--color-texto);
+}
 .formulario-barra {
   color: var(--color-neutro-500);
 }

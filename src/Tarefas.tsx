@@ -256,15 +256,26 @@ function Formulario(props: { tarefa: Tarefa; salvar: (t: Tarefa) => void; cancel
           <div className="formulario-numeros">
             {editando && (
               <>
-                <input
-                  className="is-feitos"
-                  type="number"
-                  min={0}
-                  max={99}
-                  aria-label="Pomodoros feitos"
-                  value={t.feitos}
-                  onChange={(e) => setT({ ...t, feitos: numero(e.target.value) })}
-                />
+                {/* Os feitos têm as setinhas dentro do campo, como no pomofocus; as de fora são da estimativa. */}
+                <span className="com-setas">
+                  <input
+                    className="is-feitos"
+                    type="number"
+                    min={0}
+                    max={99}
+                    aria-label="Pomodoros feitos"
+                    value={t.feitos}
+                    onChange={(e) => setT({ ...t, feitos: numero(e.target.value) })}
+                  />
+                  <span className="setas">
+                    <button type="button" tabIndex={-1} aria-label="Mais um feito" onClick={() => setT({ ...t, feitos: Math.min(99, t.feitos + 1) })}>
+                      <CaretUp size={12} weight="fill" />
+                    </button>
+                    <button type="button" tabIndex={-1} aria-label="Menos um feito" onClick={() => setT({ ...t, feitos: Math.max(0, t.feitos - 1) })}>
+                      <CaretDown size={12} weight="fill" />
+                    </button>
+                  </span>
+                </span>
                 <span className="formulario-barra">/</span>
               </>
             )}
