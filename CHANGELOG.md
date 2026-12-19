@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.2.1 - 2026-12-19
+
+- **As setinhas dos feitos:** na edição de uma tarefa, o campo dos pomodoros feitos ganhou as setinhas de
+  subir e descer dentro dele, como no pomofocus (as de fora continuam sendo da estimativa).
+
 ## 0.2.0 - 2026-12-19
 
 - **O aviso de versão nova:** quando sai uma versão do vPomo, aparece no topo da janela uma pílula
