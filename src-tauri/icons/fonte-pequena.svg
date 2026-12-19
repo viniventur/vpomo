@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="256" height="256">
+  <!-- O mesmo logo para 32 px ou menos, com os traços mais grossos: no fino, o contorno e os ponteiros somem. -->
+<rect width="120" height="120" rx="26" fill="#FFFFFF"></rect>
+<rect x="9" y="9" width="102" height="102" rx="17" fill="none" stroke="#201E1D" stroke-width="7"></rect>
+<path d="M60 60 L41.93 39.94 M60 60 L84.09 33.25" fill="none" stroke="#0088B0" stroke-width="9" stroke-linecap="round"></path>
+<circle cx="41.93" cy="39.94" r="9" fill="#0088B0"></circle>
+<circle cx="84.09" cy="33.25" r="9" fill="#0088B0"></circle>
+<circle cx="60" cy="60" r="7" fill="#201E1D"></circle>
+<circle cx="60" cy="60" r="2.2" fill="#FFFFFF"></circle>
+</svg>

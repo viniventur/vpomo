@@ -1,0 +1,214 @@
+{
+  "versao": 1,
+  "nome": "vPomo",
+  "resumo": "O pomodoro na bandeja do Windows: o relógio com foco, pausa curta e pausa longa, as tarefas com os pomodoros feitos e estimados, a previsão de término, a contagem no ícone da bandeja e numa pílula na barra de tarefas e o aviso do fim de cada sessão na ilha do topo ou no canto, num app em Tauri 2, Rust e React.",
+  "conferido": "2026-12-19",
+  "zonas": [
+    {
+      "id": "computador",
+      "nome": "No seu computador",
+      "icone": "laptop"
+    },
+    {
+      "id": "fora",
+      "nome": "Serviços de fora",
+      "icone": "globe"
+    }
+  ],
+  "componentes": [
+    {
+      "id": "interface",
+      "nome": "Interface",
+      "papel": "o relógio, as tarefas e os Ajustes, em React",
+      "icone": "app-window",
+      "zona": "computador",
+      "coluna": 0,
+      "linha": 0,
+      "descricao": "A janela principal, no WebView2: as abas de modo, o relógio grande, o Iniciar/Pausar, as tarefas (n/n), a previsão de término e os Ajustes. Fala com o núcleo só pelo IPC do Tauri e calcula a contagem segundo a segundo pela hora em que a sessão termina. No desenvolvimento, o Vite serve a tela na porta 1431; o pnpm dev a abre no navegador, com um relógio de exemplo (demo.ts).",
+      "pastas": [
+        "src",
+        "test"
+      ],
+      "tecnologias": [
+        "React 19",
+        "Vite",
+        "Tailwind 4"
+      ],
+      "vivo": {
+        "porta": 1431
+      }
+    },
+    {
+      "id": "nucleo",
+      "nome": "Núcleo Tauri",
+      "papel": "o relógio, a bandeja e os comandos",
+      "icone": "cpu",
+      "zona": "computador",
+      "coluna": 1,
+      "linha": 0,
+      "descricao": "A casca em Rust. O relógio mora aqui (relogio.rs): a linha vigia o confere a cada 200 ms, termina a sessão na hora, conta o foco para a tarefa ativa (tarefas.rs), toca o som (toques.rs), mostra o aviso e redesenha a cada segundo o ícone da bandeja com o mm:ss que falta, na cor do modo, e a dica com a hora em que as tarefas terminam (bandeja.rs). Fechar a janela a destrói; o relógio segue na bandeja.",
+      "pastas": [
+        "src-tauri/src",
+        "src-tauri/tauri.conf.json"
+      ],
+      "tecnologias": [
+        "Rust",
+        "Tauri 2"
+      ]
+    },
+    {
+      "id": "aviso",
+      "nome": "Aviso",
+      "papel": "o fim de cada sessão, com o Iniciar",
+      "icone": "bell",
+      "zona": "computador",
+      "coluna": 1,
+      "linha": 1,
+      "descricao": "Uma janela sem moldura, sempre por cima, que não rouba o foco: a ilha escura no meio do topo ou o cartão no canto (os Ajustes escolhem). Sem a próxima sessão ter começado sozinha, traz o Iniciar e o Pular a pausa e fica até você escolher; com o Windows em tela cheia ou apresentação, espera ele deixar. A mesma página da interface, com window.__AVISO__.",
+      "pastas": [
+        "src-tauri/src/aviso.rs",
+        "src/Aviso.tsx"
+      ],
+      "tecnologias": [
+        "Tauri 2",
+        "React 19"
+      ]
+    },
+    {
+      "id": "bandeja",
+      "nome": "Bandeja do Windows",
+      "papel": "a contagem e o menu",
+      "icone": "monitor",
+      "zona": "computador",
+      "coluna": 2,
+      "linha": 0,
+      "descricao": "O ícone desenhado a cada segundo, com o mm:ss numa fonte de pixels (os minutos em cima, os segundos embaixo): sólido e com os números brancos quando corre, o inverso quando está parado; vermelho no foco, verde-azulado na pausa curta, azul na longa. A dica traz o modo, a tarefa e a hora em que todas as tarefas terminam. O botão direito abre o menu: Mostrar, Iniciar/Pausar/Continuar, Pular para a próxima, Abrir com o Windows e Sair.",
+      "pastas": [
+        "src-tauri/src/bandeja.rs"
+      ],
+      "tecnologias": [
+        "Windows"
+      ]
+    },
+    {
+      "id": "config",
+      "nome": "Arquivos do app",
+      "papel": "as preferências, as tarefas e o relógio",
+      "icone": "folder",
+      "zona": "computador",
+      "coluna": 2,
+      "linha": 1,
+      "descricao": "Em %APPDATA%\\br.com.viniciusventura.vpomo: preferencias.json, tarefas.json e relogio.json, gravados num .tmp e trocados, para um desligamento no meio não deixar o arquivo pela metade.",
+      "pastas": [
+        "src-tauri/src/preferencias.rs"
+      ],
+      "tecnologias": [
+        "JSON"
+      ]
+    },
+    {
+      "id": "github",
+      "nome": "GitHub",
+      "papel": "as versões e o instalador",
+      "icone": "git-branch",
+      "zona": "fora",
+      "coluna": 3,
+      "linha": 0,
+      "descricao": "As versões saem daqui: o instalador NSIS, gerado com o pnpm app:build e anexado à mão a uma Release. O app não consulta nada na rede.",
+      "pastas": [
+        "docs"
+      ],
+      "tecnologias": [
+        "GitHub Releases",
+        "NSIS"
+      ]
+    },
+    {
+      "id": "barra",
+      "nome": "Barra de tarefas",
+      "papel": "a pílula com o mm:ss",
+      "icone": "timer",
+      "zona": "computador",
+      "coluna": 1,
+      "linha": 2,
+      "descricao": "Uma janela-filha da barra do Windows (Shell_TrayWnd), à esquerda da área de notificação, desenhada com transparência por pixel (por isso o manifesto declara o Windows 10/11): sólida na cor do modo quando corre, branca quando está parada. Vive numa linha só dela, que nunca espera nada, porque divide a fila de entrada com a barra do Windows. O clique inicia, pausa ou continua; o botão direito tem Iniciar/Pausar/Continuar, Pular, Mostrar e Esconder. Se o Explorer reinicia, ela espera a barra nova e volta.",
+      "pastas": [
+        "src-tauri/src/barra.rs",
+        "src-tauri/windows-app-manifest.xml"
+      ],
+      "tecnologias": [
+        "Windows",
+        "Win32"
+      ]
+    }
+  ],
+  "ligacoes": [
+    {
+      "de": "interface",
+      "para": "nucleo",
+      "rotulo": "IPC"
+    },
+    {
+      "de": "nucleo",
+      "para": "aviso",
+      "rotulo": "abre e atualiza"
+    },
+    {
+      "de": "aviso",
+      "para": "nucleo",
+      "rotulo": "Iniciar, Pausar, Pular"
+    },
+    {
+      "de": "nucleo",
+      "para": "bandeja",
+      "rotulo": "ícone, dica e menu"
+    },
+    {
+      "de": "nucleo",
+      "para": "config",
+      "rotulo": "lê e grava"
+    },
+    {
+      "de": "nucleo",
+      "para": "barra",
+      "rotulo": "o mm:ss a cada segundo"
+    },
+    {
+      "de": "barra",
+      "para": "nucleo",
+      "rotulo": "Iniciar, Pausar, Pular"
+    }
+  ],
+  "fluxos": [
+    {
+      "id": "sessao",
+      "nome": "Uma sessão acaba e a próxima começa",
+      "passos": [
+        {
+          "em": "nucleo",
+          "texto": "A vigia vê que o tempo do foco acabou, conta o pomodoro para a tarefa ativa e passa para a pausa (a longa a cada quatro focos)."
+        },
+        {
+          "em": "config",
+          "texto": "O relógio e as tarefas vão para o relogio.json e o tarefas.json."
+        },
+        {
+          "em": "bandeja",
+          "texto": "O ícone troca de cor e mostra o mm:ss da pausa: sólido se ela começou sozinha, branco se espera você."
+        },
+        {
+          "em": "barra",
+          "texto": "A pílula da barra de tarefas troca de cor junto e conta a pausa em mm:ss."
+        },
+        {
+          "em": "aviso",
+          "texto": "O aviso aparece na ilha do topo ou no canto, com o toque do fim do foco. Sem o começar sozinha, traz o Iniciar a pausa e o Pular a pausa."
+        },
+        {
+          "em": "nucleo",
+          "texto": "O seu clique começa a pausa (ou pula para o foco), e o aviso sai."
+        }
+      ]
+    }
+  ]
+}

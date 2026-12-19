@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="1024" height="1024">
+  <!-- O logo: um relógio com o contorno do próprio quadrado, os ponteiros em ciano com os nós nas pontas (o das horas, à esquerda, um pouco mais curto) e o eixo em tinta no centro. As cores da marca: ciano #0088B0 e tinta #201E1D. -->
+<rect width="120" height="120" rx="26" fill="#FFFFFF"></rect>
+<rect x="9" y="9" width="102" height="102" rx="17" fill="none" stroke="#201E1D" stroke-width="3.5"></rect>
+<path d="M60 60 L40.6 38.45 M60 60 L85.43 31.76" fill="none" stroke="#0088B0" stroke-width="4.5" stroke-linecap="round"></path>
+<circle cx="40.6" cy="38.45" r="5.5" fill="#0088B0"></circle>
+<circle cx="85.43" cy="31.76" r="5.5" fill="#0088B0"></circle>
+<circle cx="60" cy="60" r="7" fill="#201E1D"></circle>
+<circle cx="60" cy="60" r="2.2" fill="#FFFFFF"></circle>
+</svg>

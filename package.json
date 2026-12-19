@@ -1,0 +1,39 @@
+{
+  "name": "vpomo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "vPomo: o pomodoro na bandeja do Windows, com as tarefas, a previsão de término e o aviso na ilha do topo ou no canto. Tauri 2.",
+  "scripts": {
+    "app": "tauri dev",
+    "app:build": "tauri build",
+    "dev": "vite",
+    "build": "vite build",
+    "tauri": "tauri",
+    "icone": "node scripts/icone-windows.mjs",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml -j 4"
+  },
+  "license": "MIT",
+  "packageManager": "pnpm@11.17.0",
+  "dependencies": {
+    "@fontsource-variable/source-serif-4": "^5.3.1",
+    "@phosphor-icons/react": "2.1.10",
+    "@tauri-apps/api": "~2.12.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/cli": "^2.12.4",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.2.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~7.0.2",
+    "vite": "^8.3.6",
+    "vitest": "^5.1.0"
+  }
+}

@@ -1,0 +1,983 @@
+@import 'tailwindcss';
+
+/* ============================================================================
+   Tokens: os da marca, os mesmos do vAgents e do vlauncher. Papel e tinta fazem quase tudo; cada modo
+   tem a sua cor (a mesma do ícone da bandeja, src-tauri/src/bandeja.rs): o tomate do foco, o verde da
+   pausa curta e o azul da pausa longa. O ciano é o da marca.
+   ========================================================================== */
+@theme {
+  --color-*: initial;
+  --color-fundo: #f3f2f2;
+  --color-superficie: #eae9e9;
+  --color-texto: #201e1d;
+  --color-divisor: color-mix(in srgb, #201e1d 16%, transparent);
+  --color-branco: #ffffff;
+  --color-neutro-100: #f8f4f4;
+  --color-neutro-300: #d7d3d3;
+  --color-neutro-500: #9b9797;
+  --color-neutro-600: #7d7979;
+  --color-neutro-700: #605d5d;
+  --color-ciano: #0088b0;
+  --font-serifa: 'Source Serif 4 Variable', 'Source Serif 4', ui-serif, Georgia, serif;
+}
+
+:root {
+  /* As do pomofocus: o vermelho do foco, o verde-azulado da pausa curta e o azul da longa. */
+  --foco: #ba4949;
+  --pausa-curta: #38858a;
+  --pausa-longa: #397097;
+  --modo: var(--foco);
+  --cartao: #ffffff;
+  --sombra: 0 1px 2px rgb(45 43 43 / 0.12), 0 6px 20px rgb(45 43 43 / 0.1);
+  --sombra-lg: 0 12px 32px rgb(45 43 43 / 0.24);
+  color-scheme: light;
+}
+
+:root[data-tema='escuro'] {
+  --color-fundo: #1a1817;
+  --color-superficie: #201e1d;
+  --color-texto: #f3f2f2;
+  --color-divisor: color-mix(in srgb, #f3f2f2 14%, transparent);
+  --color-neutro-100: #282624;
+  --color-neutro-300: #383533;
+  --color-neutro-500: #837f7d;
+  --color-neutro-600: #9c9795;
+  --color-neutro-700: #c0bdbb;
+  --color-ciano: #53b1d8;
+  --cartao: #252321;
+  --sombra: 0 0 0 1px var(--color-divisor), 0 4px 14px rgb(0 0 0 / 0.4);
+  --sombra-lg: 0 0 0 1px var(--color-divisor), 0 14px 36px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+[data-modo='foco'] {
+  --modo: var(--foco);
+}
+[data-modo='pausaCurta'] {
+  --modo: var(--pausa-curta);
+}
+[data-modo='pausaLonga'] {
+  --modo: var(--pausa-longa);
+}
+
+html,
+body,
+#raiz {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--color-fundo);
+  color: var(--color-texto);
+  font-family: var(--font-serifa);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+input,
+textarea,
+select {
+  user-select: text;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+:focus-visible {
+  outline: 2px solid var(--color-ciano);
+  outline-offset: 2px;
+}
+
+/* O logo: tintas no papel (multiply). No escuro, viram luz sobre a tinta (screen). */
+.tinta {
+  mix-blend-mode: multiply;
+}
+[data-tema='escuro'] .tinta {
+  mix-blend-mode: screen;
+}
+.fill-ciano {
+  fill: var(--color-ciano);
+}
+.stroke-ciano {
+  stroke: var(--color-ciano);
+}
+.fill-tomate {
+  fill: var(--foco);
+}
+.stroke-texto {
+  stroke: var(--color-texto);
+}
+
+/* ============================================================================
+   A janela principal.
+   ========================================================================== */
+
+/* O papel com um toque da cor do modo e os cartões brancos. No escuro, o fundo é um carvão neutro (o tom
+   do modo misturado num escuro quente dava um marrom), e a cor do modo fica no botão, na aba e na barra. */
+.app {
+  --sobre: var(--color-texto);
+  --suave: var(--color-neutro-600);
+  --vidro: rgb(255 255 255 / 0.55);
+  --vidro-forte: color-mix(in srgb, var(--color-texto) 8%, transparent);
+  --vidro-mais: color-mix(in srgb, var(--color-texto) 14%, transparent);
+  --linha: color-mix(in srgb, var(--color-texto) 16%, transparent);
+  --barra: var(--modo);
+  --botao-fundo: var(--modo);
+  --botao-texto: #fff;
+  --aba-ativa: var(--modo);
+  --nova-borda: color-mix(in srgb, var(--color-texto) 22%, transparent);
+  --nova-fundo: color-mix(in srgb, var(--color-texto) 4%, transparent);
+  min-height: 100%;
+  background: color-mix(in srgb, var(--modo) 13%, var(--color-fundo));
+  color: var(--sobre);
+  transition: background-color 500ms ease;
+}
+[data-tema='escuro'] .app {
+  --color-neutro-300: #5a5755;
+  --vidro: rgb(255 255 255 / 0.04);
+  --nova-fundo: rgb(255 255 255 / 0.02);
+  --cartao: #242424;
+  background: #161616;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 14px 18px 10px;
+}
+.topo-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.topo-marca svg {
+  border-radius: 6px;
+}
+
+.progresso {
+  max-width: 484px;
+  height: 2px;
+  margin: 0 auto;
+  background: rgb(0 0 0 / 0.12);
+}
+.progresso > span {
+  display: block;
+  height: 100%;
+  background: var(--barra);
+  transition: width 250ms linear;
+}
+
+.miolo {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 22px 18px 28px;
+}
+
+/* Os botões são sólidos: sem borda nem sombra. */
+.botao-claro,
+.botao-escuro,
+.botao-texto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+.botao-claro {
+  background: color-mix(in srgb, var(--color-texto) 8%, transparent);
+}
+.botao-claro:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-texto) 14%, transparent);
+}
+.app > .topo .botao-claro,
+.tarefas-cabeca .botao-claro {
+  background: var(--vidro-forte);
+  color: var(--sobre);
+}
+.app > .topo .botao-claro:hover,
+.tarefas-cabeca .botao-claro:hover {
+  background: var(--vidro-mais);
+}
+.botao-escuro {
+  padding: 9px 22px;
+  background: #222;
+  color: #fff;
+}
+[data-tema='escuro'] .botao-escuro {
+  background: #f3f2f2;
+  color: #1a1817;
+}
+.botao-texto {
+  color: var(--color-neutro-600);
+}
+.botao-texto:hover {
+  color: var(--color-texto);
+}
+.botao-icone {
+  padding: 6px;
+}
+.botao-link {
+  align-self: flex-start;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-neutro-600);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.botao-link:hover {
+  color: var(--color-texto);
+}
+.is-perigo {
+  color: var(--foco);
+}
+
+/* O cartão do relógio. */
+.cartao-relogio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 16px 28px;
+  background: var(--vidro);
+  border-radius: 8px;
+}
+.abas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.abas button {
+  padding: 3px 12px;
+  border-radius: 5px;
+  font-size: 15px;
+  color: var(--sobre);
+}
+.abas .is-ativa {
+  background: var(--aba-ativa);
+  color: #fff;
+  font-weight: 700;
+}
+.tempo {
+  margin: 14px 0 12px;
+  font-size: clamp(76px, 22vw, 116px);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.02em;
+}
+.controles {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.botao-principal {
+  min-width: 200px;
+  padding: 13px 24px;
+  border-radius: 6px;
+  background: var(--botao-fundo);
+  color: var(--botao-texto);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition:
+    color 400ms ease,
+    background-color 120ms ease;
+}
+.botao-principal:hover {
+  filter: brightness(0.95);
+}
+.botao-pular {
+  position: absolute;
+  left: calc(100% + 18px);
+  color: var(--sobre);
+  opacity: 0.85;
+}
+.botao-pular:hover {
+  opacity: 1;
+}
+
+.vez {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 18px 0 6px;
+  text-align: center;
+}
+.vez-numero {
+  color: var(--suave);
+  font-size: 15px;
+}
+.vez-numero:hover {
+  color: var(--sobre);
+}
+.vez-texto {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* ============================================================================
+   As tarefas: os cartões brancos sobre a cor do modo, como no pomofocus.
+   ========================================================================== */
+
+.tarefas {
+  margin-top: 16px;
+}
+.tarefas-cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 2px solid var(--linha);
+}
+.tarefas-cabeca h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.menu-ancora {
+  position: relative;
+}
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 4px;
+  background: var(--cartao);
+  color: var(--color-texto);
+  border-radius: 6px;
+  box-shadow: var(--sombra-lg);
+}
+.menu button {
+  padding: 8px 10px;
+  border-radius: 4px;
+  text-align: left;
+  font-size: 14px;
+}
+.menu button:hover {
+  background: color-mix(in srgb, var(--color-texto) 7%, transparent);
+}
+
+.tarefas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tarefa {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 10px 14px 12px;
+  background: var(--cartao);
+  color: var(--color-texto);
+  border-radius: 6px;
+  border-left: 6px solid transparent;
+  cursor: grab;
+  user-select: none;
+  transition: border-color 150ms ease;
+}
+.tarefa:focus-visible {
+  outline: 2px solid var(--sobre);
+  outline-offset: 2px;
+}
+.tarefa:hover {
+  border-left-color: var(--color-neutro-300);
+}
+.tarefa.is-ativa {
+  border-left-color: var(--color-texto);
+}
+/* A tarefa sendo arrastada: levantada, por cima das outras. */
+.tarefa.is-arrastando {
+  position: relative;
+  z-index: 5;
+  cursor: grabbing;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.25);
+  transform: scale(1.015);
+}
+.tarefa-check {
+  flex: none;
+  color: var(--color-neutro-300);
+}
+.tarefa-check:hover,
+.is-concluida .tarefa-check {
+  color: var(--modo);
+}
+.tarefa-texto {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.tarefa-titulo {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.is-concluida .tarefa-titulo {
+  text-decoration: line-through;
+  color: var(--color-neutro-500);
+}
+.tarefa-nota {
+  margin-top: 6px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  background: #fcf8de;
+  color: #605d5d;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+[data-tema='escuro'] .tarefa-nota {
+  background: #3a3524;
+  color: #dad8d7;
+}
+.tarefa-conta {
+  flex: none;
+  color: var(--color-neutro-500);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tarefa-conta strong {
+  color: var(--color-neutro-700);
+  font-size: 18px;
+}
+.tarefa-editar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 5px;
+  border-radius: 5px;
+  color: var(--color-neutro-500);
+}
+.tarefa-editar:hover {
+  background: color-mix(in srgb, var(--color-texto) 8%, transparent);
+  color: var(--color-texto);
+}
+
+.tarefa-nova {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 18px;
+  border: 2px dashed var(--nova-borda);
+  border-radius: 8px;
+  background: var(--nova-fundo);
+  color: var(--suave);
+  font-weight: 700;
+}
+.tarefa-nova:hover {
+  color: var(--sobre);
+}
+
+/* O formulário da tarefa, como o do pomofocus. */
+.formulario {
+  margin-top: 12px;
+  background: var(--cartao);
+  color: var(--color-texto);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.formulario-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 28px 24px 18px;
+}
+.formulario-titulo {
+  font-size: 22px;
+  font-weight: 700;
+  background: transparent;
+  outline: none;
+}
+.formulario-titulo::placeholder {
+  color: var(--color-neutro-300);
+  font-style: italic;
+}
+.formulario-pomos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.formulario-rotulo {
+  font-weight: 700;
+  color: var(--color-neutro-700);
+}
+.formulario-numeros {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.formulario-numeros input {
+  width: 75px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-texto) 7%, transparent);
+  color: var(--color-texto);
+  font-size: 16px;
+  font-weight: 700;
+  appearance: textfield;
+}
+.formulario-numeros input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.formulario-numeros .is-feitos {
+  color: var(--color-neutro-500);
+}
+.formulario-barra {
+  color: var(--color-neutro-500);
+}
+.passo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-texto) 7%, transparent);
+  color: var(--color-neutro-700);
+}
+.passo:first-of-type {
+  margin-left: 8px;
+}
+.passo:hover {
+  background: color-mix(in srgb, var(--color-texto) 13%, transparent);
+}
+.formulario textarea {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-texto) 7%, transparent);
+  color: var(--color-texto);
+  font-size: 15px;
+  resize: vertical;
+}
+.formulario-pe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 20px;
+  background: color-mix(in srgb, var(--color-texto) 5%, transparent);
+}
+.formulario-lixo {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border-radius: 6px;
+  color: var(--color-neutro-500);
+}
+.formulario-lixo:hover {
+  color: var(--foco);
+  background: color-mix(in srgb, var(--color-texto) 6%, transparent);
+}
+.espaco {
+  flex: 1;
+}
+
+.resumo {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin-top: 26px;
+  padding: 16px;
+  border-top: 1px solid var(--linha);
+  background: var(--vidro);
+  color: var(--suave);
+  font-size: 16px;
+}
+.resumo strong {
+  color: var(--sobre);
+  font-variant-numeric: tabular-nums;
+}
+
+.ajustes input[type='number'],
+.ajustes select {
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-texto) 7%, transparent);
+  color: var(--color-texto);
+  font-size: 15px;
+}
+
+/* ============================================================================
+   Os Ajustes.
+   ========================================================================== */
+
+.fundo-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: start center;
+  padding: 32px 14px;
+  overflow-y: auto;
+  background: rgb(0 0 0 / 0.38);
+}
+.ajustes {
+  width: min(460px, 100%);
+  background: var(--cartao);
+  border-radius: 10px;
+  box-shadow: var(--sombra-lg);
+}
+.ajustes-cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--color-divisor);
+}
+.ajustes-cabeca h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.ajustes-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 16px 18px 20px;
+}
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.grupo h3 {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-neutro-600);
+}
+.tempos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.minutos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--color-neutro-700);
+}
+.minutos input {
+  width: 100%;
+  min-width: 64px;
+}
+span.minutos input {
+  width: 76px;
+}
+.linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.linha-texto {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+}
+.linha-texto small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-neutro-600);
+}
+.chave {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-texto) 22%, transparent);
+  transition: background-color 150ms ease;
+}
+.chave::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  transition: transform 150ms ease;
+}
+.chave.is-ligada {
+  background: var(--color-ciano);
+}
+.chave.is-ligada::after {
+  transform: translateX(18px);
+}
+.segmentos {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--color-texto) 8%, transparent);
+}
+.segmentos button {
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  color: var(--color-neutro-700);
+}
+.segmentos .is-ativo {
+  background: var(--cartao);
+  color: var(--color-texto);
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+}
+.toque {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.credito {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-divisor);
+  font-size: 15px;
+  color: var(--color-neutro-600);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.credito:hover {
+  color: var(--color-texto);
+}
+.credito-por {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.credito-assinatura {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  color: var(--color-texto);
+  font-weight: 500;
+}
+.credito-simbolo {
+  height: 1.6em;
+  width: auto;
+}
+
+/* ============================================================================
+   O aviso: a ilha escura no meio do topo ou o cartão no canto (como a pergunta do vAgents).
+   ========================================================================== */
+
+[data-janela='aviso'],
+[data-janela='aviso'] body {
+  background: transparent;
+  overflow: hidden;
+}
+.aviso {
+  --superficie: var(--cartao);
+  --raio: 10px;
+  --sombra-aviso: var(--sombra-lg);
+  position: fixed;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  width: 400px;
+  padding: 14px 14px 12px;
+  background: var(--superficie);
+  color: var(--color-texto);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-aviso);
+  border-top: 4px solid var(--modo);
+  animation: aviso-entra-canto 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.aviso.is-topo {
+  --superficie: #141312;
+  --raio: 18px;
+  --sombra-aviso: 0 10px 28px rgb(0 0 0 / 0.42), 0 2px 6px rgb(0 0 0 / 0.3);
+  width: 440px;
+  border-top: none;
+  animation: ilha-abre 340ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.aviso.is-topo > * {
+  animation: ilha-conteudo 260ms 90ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.aviso.is-saindo {
+  animation: aviso-sai-canto 170ms ease-in forwards;
+}
+.aviso.is-topo.is-saindo {
+  animation: ilha-fecha 170ms ease-in forwards;
+}
+.aviso-corpo {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-right: 22px;
+  text-align: left;
+}
+.aviso-selo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--modo);
+  color: #fff;
+}
+.aviso-texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.aviso-titulo {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.aviso-teste {
+  font-weight: 400;
+  color: var(--color-neutro-600);
+}
+.aviso-linha {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.aviso-tarefa {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--color-neutro-600);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.aviso-botoes {
+  display: flex;
+  gap: 8px;
+  padding-left: 50px;
+}
+.aviso-botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--color-texto) 10%, transparent);
+}
+.aviso-botao:hover {
+  background: color-mix(in srgb, var(--color-texto) 16%, transparent);
+}
+.aviso-botao.is-principal {
+  background: var(--modo);
+  color: #fff;
+}
+.aviso-botao.is-principal:hover {
+  background: color-mix(in srgb, var(--modo) 86%, #fff);
+}
+.aviso-fechar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--color-neutro-600);
+}
+.aviso-fechar:hover {
+  background: color-mix(in srgb, var(--color-texto) 10%, transparent);
+  color: var(--color-texto);
+}
+
+@keyframes aviso-entra-canto {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes aviso-sai-canto {
+  to {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+/* A ilha nasce de uma pílula no meio do topo e abre até o cartão. */
+@keyframes ilha-abre {
+  from {
+    clip-path: inset(0 calc(50% - 60px) calc(100% - 30px) calc(50% - 60px) round 15px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 18px);
+  }
+}
+@keyframes ilha-fecha {
+  to {
+    opacity: 0;
+    clip-path: inset(0 calc(50% - 60px) calc(100% - 30px) calc(50% - 60px) round 15px);
+  }
+}
+@keyframes ilha-conteudo {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Quanto falta para o aviso sumir: uma linha que encolhe embaixo do cartão. */
+.aviso-tempo {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--modo);
+  opacity: 0.7;
+  transform-origin: left;
+  animation: aviso-tempo linear forwards;
+}
+@keyframes aviso-tempo {
+  to {
+    transform: scaleX(0);
+  }
+}
+.com-unidade {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-neutro-600);
+}
