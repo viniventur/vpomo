@@ -1,7 +1,7 @@
 {
   "name": "vpomo",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "description": "vPomo: o pomodoro na bandeja do Windows, com as tarefas, a previsão de término e o aviso na ilha do topo ou no canto. Tauri 2.",
   "scripts": {

@@ -1,6 +1,6 @@
 # Mudanças
 
-## Ainda não lançada
+## 0.3.1 - 2026-12-20
 
 - **Sair pela barra de tarefas:** o botão direito na pílula da contagem ganhou o **Sair do vPomo**, o
   mesmo Sair do menu da bandeja, para encerrar o app sem procurar o ícone na setinha da área de notificação.
