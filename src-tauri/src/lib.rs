@@ -429,6 +429,8 @@ pub fn run() {
                     barra::Comando::Pular => executar(&app, Acao::Pular),
                     barra::Comando::Mostrar => bandeja::mostrar(&app),
                     barra::Comando::Esconder => esconder_da_barra(&app),
+                    // O exit só pede ao laço de eventos para encerrar: pode vir desta linha à parte.
+                    barra::Comando::Sair => app.exit(0),
                 });
             }
 
@@ -453,7 +455,7 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("erro ao iniciar o vPomo")
         .run(|_app, evento| {
-            // Fechar a janela não encerra o app (ele segue na bandeja); só o "Sair" do menu encerra.
+            // Fechar a janela não encerra o app (ele segue na bandeja); só o Sair, no menu da bandeja ou no da pílula, encerra.
             if let RunEvent::ExitRequested { api, code: None, .. } = evento {
                 api.prevent_exit();
             }

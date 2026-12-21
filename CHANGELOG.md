@@ -1,5 +1,10 @@
 # Mudanças
 
+## Ainda não lançada
+
+- **Sair pela barra de tarefas:** o botão direito na pílula da contagem ganhou o **Sair do vPomo**, o
+  mesmo Sair do menu da bandeja, para encerrar o app sem procurar o ícone na setinha da área de notificação.
+
 ## 0.3.0 - 2026-12-19
 
 - **O n/n da tarefa na barra de tarefas:** uma opção nova nos Ajustes, "Com os pomodoros da tarefa"

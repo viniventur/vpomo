@@ -132,7 +132,7 @@
       "zona": "computador",
       "coluna": 1,
       "linha": 2,
-      "descricao": "Uma janela-filha da barra do Windows (Shell_TrayWnd), à esquerda da área de notificação, desenhada com transparência por pixel (por isso o manifesto declara o Windows 10/11): sólida na cor do modo quando corre, branca quando está parada. Vive numa linha só dela, que nunca espera nada, porque divide a fila de entrada com a barra do Windows. O clique inicia, pausa ou continua; o botão direito tem Iniciar/Pausar/Continuar, Pular, Mostrar e Esconder. Se o Explorer reinicia, ela espera a barra nova e volta.",
+      "descricao": "Uma janela-filha da barra do Windows (Shell_TrayWnd), à esquerda da área de notificação, desenhada com transparência por pixel (por isso o manifesto declara o Windows 10/11): sólida na cor do modo quando corre, branca quando está parada. Vive numa linha só dela, que nunca espera nada, porque divide a fila de entrada com a barra do Windows. O clique inicia, pausa ou continua; o botão direito tem Iniciar/Pausar/Continuar, Pular, Mostrar, Esconder e Sair. Se o Explorer reinicia, ela espera a barra nova e volta.",
       "pastas": [
         "src-tauri/src/barra.rs",
         "src-tauri/windows-app-manifest.xml"

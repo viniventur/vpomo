@@ -51,6 +51,9 @@ pub enum Comando {
     Pular,
     Mostrar,
     Esconder,
+    /// Encerra o vPomo, como o Sair da bandeja: o ícone dela pode estar escondido na setinha, e a pílula
+    /// está sempre à vista.
+    Sair,
 }
 
 static VISUAL: Mutex<Option<Visual>> = Mutex::new(None);
@@ -253,11 +256,11 @@ fn agir(comando: Comando) {
     }
 }
 
-/// O menu do botão direito, o mesmo da bandeja no que importa.
+/// O menu do botão direito, o mesmo da bandeja no que importa (o Sair incluído).
 unsafe fn menu() {
     let alternar = VISUAL.lock().unwrap().as_ref().map(|v| v.alternar.clone()).unwrap_or_else(|| "Iniciar".into());
     let menu = CreatePopupMenu();
-    let itens = [(1, alternar.as_str()), (2, "Pular para a próxima"), (0, ""), (3, "Mostrar o vPomo"), (4, "Esconder da barra de tarefas")];
+    let itens = [(1, alternar.as_str()), (2, "Pular para a próxima"), (0, ""), (3, "Mostrar o vPomo"), (4, "Esconder da barra de tarefas"), (0, ""), (5, "Sair do vPomo")];
     for (id, texto) in itens {
         if id == 0 {
             AppendMenuW(menu, MF_SEPARATOR, 0, null());
@@ -278,6 +281,7 @@ unsafe fn menu() {
         2 => agir(Comando::Pular),
         3 => agir(Comando::Mostrar),
         4 => agir(Comando::Esconder),
+        5 => agir(Comando::Sair),
         _ => {}
     }
 }

@@ -116,8 +116,8 @@ O que falta fica numa **pílula, à esquerda da área de notificação**, numa l
   e a hora em que tudo termina.
 - **Com os pomodoros da tarefa** ligado nos Ajustes (vem desligado), ela mostra o n/n da tarefa ativa antes
   do tempo: `1/2 45:33`.
-- **O botão direito** tem **Pular para a próxima**, **Mostrar o vPomo** e **Esconder da barra de tarefas**
-  (ela volta nos Ajustes).
+- **O botão direito** tem **Pular para a próxima**, **Mostrar o vPomo**, **Esconder da barra de tarefas**
+  (ela volta nos Ajustes) e **Sair do vPomo**.
 
 <p align="center">
   <img src="docs/bandeja.png" width="560" alt="Os ícones da bandeja a 24 px, na barra clara e na escura: 24 sobre 59 em branco no vermelho cheio, 18 sobre 30 em vermelho no branco, e o mesmo no verde-azulado e no azul">
@@ -206,7 +206,7 @@ Sim. O código é aberto, com a [licença MIT](LICENSE).
 <br>
 
 Não. Fechar a janela só a tira da memória; o relógio, os avisos, o som e a contagem na barra continuam. Só o
-**Sair**, no menu da bandeja, encerra o vPomo.
+**Sair**, no menu da bandeja ou no botão direito da pílula da barra de tarefas, encerra o vPomo.
 
 </details>
 
